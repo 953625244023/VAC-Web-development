@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker | Mini Project</title>
+  <style>
+    /* --- CSS3 Styling --- */
+    :root {
+      --primary: #663399;
+      --primary-hover: #4b0082;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      color: var(--primary);
+      font-size: 28px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .summary-card h2 {
+      font-size: 26px;
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel h3 {
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      font-size: 18px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Search Bar */
+    .search-box {
+      margin-bottom: 15px;
+    }
+
+    /* Data Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #f9fafb;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      background: #ede9fe;
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Personal Expense Tracker</h1>
+      <p>Track, search, and manage your daily spending</p>
+    </header>
+
+    <!-- Total Summary Card -->
+    <div class="summary-card">
+      <div>
+        <span>Total Expenses</span>
+        <h2 id="total-amount">₹0.00</h2>
+      </div>
+      <div>
+        <span id="total-count">0 Items Logged</span>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Data Entry Form -->
+      <section class="panel">
+        <h3>Add New Expense</h3>
+        <form id="expense-form">
+          <div class="form-group">
+            <label for="title">Expense Title</label>
+            <input type="text" id="title" placeholder="e.g., Lunch, Bus Ticket" required>
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <input type="number" id="amount" min="1" step="0.01" placeholder="e.g., 150" required>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Books & Study">Books & Study</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+
+          <button type="submit" class="btn-submit">+ Add Expense</button>
+        </form>
+      </section>
+
+      <!-- Data Display Table & Search -->
+      <section class="panel">
+        <h3>Expense History</h3>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search by title or category...">
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expense-list">
+            <!-- Rows rendered dynamically via JavaScript -->
+          </tbody>
+        </table>
+        <p id="empty-state" class="empty-msg">No expenses recorded yet.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- ES6+ JavaScript ---
+
+    // 1. Select DOM Elements
+    const expenseForm = document.getElementById('expense-form');
+    const expenseList = document.getElementById('expense-list');
+    const totalAmountEl = document.getElementById('total-amount');
+    const totalCountEl = document.getElementById('total-count');
+    const searchInput = document.getElementById('search-input');
+    const emptyState = document.getElementById('empty-state');
+
+    // 2. Load data from Local Storage or initialize empty array
+    let expenses = JSON.parse(localStorage.getItem('expensesData')) || [];
+
+    // 3. Save data to Local Storage
+    const saveToLocalStorage = () => {
+      localStorage.setItem('expensesData', JSON.stringify(expenses));
+    };
+
+    // 4. Render Table & Summary Metrics
+    const renderExpenses = (items = expenses) => {
+      expenseList.innerHTML = '';
+
+      if (items.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        items.forEach((expense) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td><strong>${expense.title}</strong></td>
+            <td><span class="badge">${expense.category}</span></td>
+            <td>${expense.date}</td>
+            <td>₹${Number(expense.amount).toFixed(2)}</td>
+            <td>
+              <button class="btn-delete" onclick="deleteExpense(${expense.id})">Delete</button>
+            </td>
+          `;
+          expenseList.appendChild(row);
+        });
+      }
+
+      // Calculate total using ES6 reduce()
+      const total = items.reduce((sum, item) => sum + Number(item.amount), 0);
+      totalAmountEl.textContent = `₹${total.toFixed(2)}`;
+      totalCountEl.textContent = `${items.length} Item${items.length === 1 ? '' : 's'} Logged`;
+    };
+
+    // 5. Handle Form Submission (Add Expense)
+    expenseForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const newExpense = {
+        id: Date.now(), // Unique timestamp ID
+        title: document.getElementById('title').value.trim(),
+        amount: parseFloat(document.getElementById('amount').value),
+        category: document.getElementById('category').value,
+        date: document.getElementById('date').value
+      };
+
+      expenses.push(newExpense);
+      saveToLocalStorage();
+      renderExpenses();
+      expenseForm.reset();
+    });
+
+    // 6. Delete Expense by ID
+    const deleteExpense = (id) => {
+      expenses = expenses.filter((expense) => expense.id !== id);
+      saveToLocalStorage();
+      renderExpenses();
+    };
+
+    // 7. Live Search Filter
+    searchInput.addEventListener('input', (e) => {
+      const keyword = e.target.value.toLowerCase();
+      const filtered = expenses.filter(
+        (item) =>
+          item.title.toLowerCase().includes(keyword) ||
+          item.category.toLowerCase().includes(keyword)
+      );
+      renderExpenses(filtered);
+    });
+
+    // Initial render on page load
+    renderExpenses();
+  </script>
+
+</body>
+</html>

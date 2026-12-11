@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Box Model</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    /* Visualizes the outer Margin area */
+    .margin-wrapper {
+      background-color: #f9cc9d; /* Orange = Margin */
+      border: 1px dashed #555;
+      display: inline-block;
+    }
+
+    /* Applies Padding, Border, and Margin */
+    .box {
+      width: 220px;              /* Content width */
+      height: 100px;             /* Content height */
+      padding: 25px;             /* Green = Padding */
+      border: 10px solid #333;   /* Dark Grey = Border */
+      margin: 30px;              /* Orange = Margin */
+      background-color: #c3d08b;
+    }
+
+    /* Visualizes the innermost Content area */
+    .content {
+      background-color: #8cb6c0; /* Blue = Content */
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="margin-wrapper">
+    <div class="box">
+      <div class="content">
+        Content<br>(220px × 100px)
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
